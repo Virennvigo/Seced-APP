@@ -42,7 +42,7 @@
                     </a>
                 @endif
 
-                @if(! auth()->check() || auth()->user()->role !== 'admin')
+                @if(! auth()->check() || auth()->user()->role === 'pengguna')
                     <a href="{{ auth()->check() ? route('labs') : route('login') }}"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg {{ request()->routeIs('labs') ? 'bg-slate-800/90 text-white font-medium' : 'hover:bg-slate-800/50 text-slate-400' }}">
                         <span>Lab Praktik</span>

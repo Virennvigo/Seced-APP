@@ -427,7 +427,7 @@ class SecEdWebController extends Controller
     public function labs(Request $request)
     {
         $user = Auth::user();
-        abort_if($user->role === 'admin', 403);
+        abort_unless($user->role === 'pengguna', 403);
 
         $labs = Lab::all();
         $userLabs = $user->labs()->get()->keyBy('id');
@@ -441,7 +441,7 @@ class SecEdWebController extends Controller
     public function runLabCommand(Request $request, Lab $lab)
     {
         $user = Auth::user();
-        abort_if($user->role === 'admin', 403);
+        abort_unless($user->role === 'pengguna', 403);
 
         $cmd = trim((string) $request->input('command', ''));
         $host = $lab->target_host ?? 'server-latihan.seced.local';
@@ -497,7 +497,7 @@ class SecEdWebController extends Controller
     public function updateLabStep(Request $request, Lab $lab)
     {
         $user = Auth::user();
-        abort_if($user->role === 'admin', 403);
+        abort_unless($user->role === 'pengguna', 403);
 
         $stepIndex = (int) $request->input('step_index', 0);
 

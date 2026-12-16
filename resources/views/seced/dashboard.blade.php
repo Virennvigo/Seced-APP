@@ -6,6 +6,7 @@
     @php
         $students = $students ?? collect();
         $totalLessons = $totalLessons ?? \App\Models\Lesson::count();
+        $totalModules = $totalModules ?? \App\Models\Module::count();
         $studentCount = $studentCount ?? $students->count();
         $avgProgress = $avgProgress ?? ($studentCount > 0
             ? (int) round($students->avg(function ($s) use ($totalLessons) {
@@ -15,21 +16,20 @@
                 return $totalLessons > 0 ? min(100, (int) round(($doneCount / $totalLessons) * 100)) : 0;
             }))
             : 0);
-        $activeLabsCount = $activeLabsCount ?? \App\Models\Lab::count();
     @endphp
 
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
+        <div class="min-w-0">
             <h1 class="text-2xl font-bold text-slate-900">Halo, {{ explode(' ', $user->name)[0] }}!</h1>
             <p class="text-sm text-slate-500 mt-1">Dashboard Pengajar · Pantauan progres belajar pengguna SecEd.</p>
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2 shrink-0">
             <a href="{{ route('instructor.progress') }}"
-               class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition">
+               class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium shrink-0 whitespace-nowrap transition">
                 Detail Pantauan Progres
             </a>
             <a href="{{ route('instructor.lesson.create') }}"
-               class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition">
+               class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shrink-0 whitespace-nowrap transition">
                 + Buat Materi & Kuis
             </a>
         </div>
@@ -47,17 +47,17 @@
             <div class="text-xs text-blue-600 mt-2">Dari {{ $totalLessons }} materi tersedia</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200/80 p-5">
-            <div class="text-xs text-slate-500">Lab Simulasi Aktif</div>
-            <div class="text-2xl font-bold text-slate-900 mt-2">{{ $activeLabsCount }}</div>
-            <div class="text-xs text-emerald-600 mt-2">Siap dipantau & diujikan</div>
+            <div class="text-xs text-slate-500">Materi & Modul Tersedia</div>
+            <div class="text-2xl font-bold text-slate-900 mt-2">{{ $totalLessons }}</div>
+            <div class="text-xs text-emerald-600 mt-2">Tersebar di {{ $totalModules }} modul · siap direview</div>
         </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-6">
-            <div class="flex items-center justify-between mb-5">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-6 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-5">
                 <h2 class="text-base font-bold text-slate-900">Pantauan Progres Pengguna</h2>
-                <a href="{{ route('instructor.progress') }}" class="text-xs font-medium text-blue-600 hover:underline">
+                <a href="{{ route('instructor.progress') }}" class="text-xs font-medium text-blue-600 hover:underline shrink-0 whitespace-nowrap">
                     Lihat semua →
                 </a>
             </div>
@@ -73,13 +73,13 @@
                         @endphp
                         <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-100">
                             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
-                                <div>
-                                    <div class="text-sm font-semibold text-slate-900">{{ $student->name }}</div>
-                                    <div class="text-xs text-slate-500">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-semibold text-slate-900 truncate">{{ $student->name }}</div>
+                                    <div class="text-xs text-slate-500 truncate">
                                         {{ $student->email }} · {{ $student->level ?? 'Pemula' }}
                                     </div>
                                 </div>
-                                <div class="text-xs font-semibold text-blue-600">
+                                <div class="text-xs font-semibold text-blue-600 shrink-0">
                                     {{ $progressPct }}% ({{ $doneLessons }}/{{ $totalLessons }} materi) · {{ number_format($student->points ?? 0, 0, ',', '.') }} poin
                                 </div>
                             </div>
@@ -94,12 +94,12 @@
             @endif
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-3 min-w-0">
             <h2 class="text-base font-bold text-slate-900 mb-2">Aksi Pengajar</h2>
-            <a href="{{ route('instructor.progress') }}"
+            <a href="{{ route('instructor.materials.review') }}"
                class="block p-4 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-100 transition">
-                <div class="text-sm font-semibold text-slate-900">Pantau Progres Lengkap</div>
-                <div class="text-xs text-slate-500 mt-1">Lihat rincian penyelesaian materi & kuis peserta</div>
+                <div class="text-sm font-semibold text-slate-900">Review Materi</div>
+                <div class="text-xs text-slate-500 mt-1">Periksa materi yang tersedia atau baru dibuat</div>
             </a>
             <a href="{{ route('instructor.desk') }}"
                class="block p-4 rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-100 transition">
