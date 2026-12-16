@@ -30,11 +30,19 @@
                     <span>Dashboard</span>
                 </a>
 
-                @if(! auth()->check() || auth()->user()->role !== 'admin')
+                @if(auth()->check() && auth()->user()->role === 'pengajar')
+                    <a href="{{ route('instructor.materials.review') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-lg {{ request()->routeIs('instructor.materials.review') || request()->routeIs('lesson.*') || request()->routeIs('quiz.*') ? 'bg-slate-800/90 text-white font-medium' : 'hover:bg-slate-800/50 text-slate-400' }}">
+                        <span>Review Materi</span>
+                    </a>
+                @elseif(! auth()->check() || auth()->user()->role !== 'admin')
                     <a href="{{ route('materials') }}"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg {{ request()->routeIs('home') || request()->routeIs('materials') || request()->routeIs('lesson.*') || request()->routeIs('quiz.*') ? 'bg-slate-800/90 text-white font-medium' : 'hover:bg-slate-800/50 text-slate-400' }}">
                         <span>Materi Belajar</span>
                     </a>
+                @endif
+
+                @if(! auth()->check() || auth()->user()->role !== 'admin')
                     <a href="{{ auth()->check() ? route('labs') : route('login') }}"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg {{ request()->routeIs('labs') ? 'bg-slate-800/90 text-white font-medium' : 'hover:bg-slate-800/50 text-slate-400' }}">
                         <span>Lab Praktik</span>

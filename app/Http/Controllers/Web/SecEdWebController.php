@@ -170,6 +170,49 @@ class SecEdWebController extends Controller
         ]);
     }
 
+    public function instructorProgress()
+    {
+        $user = Auth::user();
+        abort_unless(in_array($user->role, ['pengajar', 'admin'], true), 403);
+
+        $totalLessons = Lesson::count();
+        $learners = User::where('role', 'pengguna')
+            ->withCount('completedLessons')
+            ->orderByDesc('points')
+            ->orderBy('name')
+            ->get()
+            ->map(function ($l) use ($totalLessons) {
+                $l->progress_percent = $totalLessons > 0
+                    ? min(100, (int) round(($l->completed_lessons_count / $totalLessons) * 100))
+                    : 0;
+                return $l;
+            });
+
+        return view('seced.instructor_progress', compact('user', 'learners', 'totalLessons'));
+    }
+
+    public function reviewMaterials(Request $request)
+    {
+        $user = Auth::user();
+        abort_unless(in_array($user->role, ['pengajar', 'admin'], true), 403);
+
+        $search = $request->query('q');
+        $query = Module::with(['lessons' => function ($q) {
+            $q->orderBy('sort_order')->latest('id');
+        }])->orderBy('sort_order');
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'ilike', "%{$search}%")
+                  ->orWhere('description', 'ilike', "%{$search}%");
+            });
+        }
+
+        $modules = $query->get();
+
+        return view('seced.instructor_review_materials', compact('user', 'modules', 'search'));
+    }
+
     public function materials(Request $request)
     {
         $user = Auth::user();

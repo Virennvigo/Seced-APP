@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pengajar/chat', [ChatAndRoleController::class, 'instructorDesk'])->name('instructor.desk');
         Route::post('/pengajar/chat/{thread}/balas', [ChatAndRoleController::class, 'replyInstructor'])->name('instructor.reply');
         Route::get('/pengajar/progres-pengguna', [ChatAndRoleController::class, 'monitorUsersProgress'])->name('instructor.progress');
+        Route::get('/pengajar/review-materi', [SecEdWebController::class, 'reviewMaterials'])->name('instructor.materials.review');
         Route::get('/pengajar/materi/buat', [ChatAndRoleController::class, 'createLessonForm'])->name('instructor.lesson.create');
         Route::post('/pengajar/materi', [ChatAndRoleController::class, 'storeLesson'])->name('instructor.lesson.store');
         Route::post('/pengajar/modul', [ChatAndRoleController::class, 'storeModule'])->name('instructor.module.store');
