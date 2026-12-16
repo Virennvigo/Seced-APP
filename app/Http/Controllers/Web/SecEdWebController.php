@@ -98,7 +98,7 @@ class SecEdWebController extends Controller
                 ->get()
                 ->map(function ($u) use ($totalLessons) {
                     $u->progress_percent = $totalLessons > 0
-                        ? (int) round(($u->completed_lessons_count / $totalLessons) * 100)
+                        ? min(100, (int) round(($u->completed_lessons_count / $totalLessons) * 100))
                         : 0;
                     return $u;
                 });
@@ -112,6 +112,37 @@ class SecEdWebController extends Controller
                 'instructors',
                 'totalLessons',
                 'openChatsCount'
+            ));
+        }
+
+        if ($user->role === 'pengajar') {
+            $totalLessons = Lesson::count();
+            $activeLabsCount = Lab::count();
+
+            $students = User::where('role', 'pengguna')
+                ->withCount('completedLessons')
+                ->orderByDesc('points')
+                ->orderBy('name')
+                ->get()
+                ->map(function ($student) use ($totalLessons) {
+                    $student->progress_percent = $totalLessons > 0
+                        ? min(100, (int) round(($student->completed_lessons_count / $totalLessons) * 100))
+                        : 0;
+                    return $student;
+                });
+
+            $studentCount = $students->count();
+            $avgProgress = $studentCount > 0
+                ? (int) round($students->avg('progress_percent'))
+                : 0;
+
+            return view('seced.dashboard', compact(
+                'user',
+                'students',
+                'studentCount',
+                'totalLessons',
+                'avgProgress',
+                'activeLabsCount'
             ));
         }
 
@@ -184,7 +215,7 @@ class SecEdWebController extends Controller
         return view('seced.materials', compact('user', 'modules', 'lastLesson', 'search', 'filter', 'counts'));
     }
 
-   public function lessonDetail(Lesson $lesson)
+    public function lessonDetail(Lesson $lesson)
     {
         if (! Auth::check()) {
             return redirect()->route('login')
