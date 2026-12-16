@@ -184,7 +184,7 @@ class SecEdWebController extends Controller
         return view('seced.materials', compact('user', 'modules', 'lastLesson', 'search', 'filter', 'counts'));
     }
 
-    public function lessonDetail(Lesson $lesson)
+   public function lessonDetail(Lesson $lesson)
     {
         if (! Auth::check()) {
             return redirect()->route('login')
@@ -192,10 +192,11 @@ class SecEdWebController extends Controller
         }
 
         $user = Auth::user();
-        abort_if($user->role === 'admin', 403);
 
         $lesson->load(['module.lessons', 'quiz']);
-        $completedIds = $user->completedLessons()->pluck('lessons.id')->toArray();
+        $completedIds = $user->role === 'pengguna'
+            ? $user->completedLessons()->pluck('lessons.id')->toArray()
+            : [];
 
         $total = $lesson->module->lessons->count();
         $done = $lesson->module->lessons->whereIn('id', $completedIds)->count();
